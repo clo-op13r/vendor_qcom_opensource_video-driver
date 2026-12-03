@@ -227,10 +227,6 @@ int msm_vidc_scale_buses(struct msm_vidc_inst *inst)
 
 	core = inst->core;
 	power = &inst->power;
-	if (!core->resource) {
-		i_vpr_e(inst, "%s: invalid resource params\n", __func__);
-		return -EINVAL;
-	}
 	vote_data = &inst->bus_data;
 
 	vote_data->power_mode = VIDC_POWER_NORMAL;
