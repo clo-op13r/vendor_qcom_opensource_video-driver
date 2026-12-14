@@ -172,11 +172,11 @@ static void devm_pm_runtime_put_sync(void *res)
 	pm_runtime_put_sync(dev);
 }
 
-static int devm_pm_runtime_get_sync(struct device *dev)
+static int devm_pm_runtime_resume_and_get(struct device *dev)
 {
 	int rc = 0;
 
-	rc = pm_runtime_get_sync(dev);
+	rc = pm_runtime_resume_and_get(dev);
 	if (rc < 0) {
 		d_vpr_e("%s: pm domain get sync failed\n", __func__);
 		return rc;
@@ -447,7 +447,7 @@ enable_runtime_pm:
 		return rc;
 	}
 	/* power up rails(mxc & mmcx) */
-	rc = devm_pm_runtime_get_sync(&core->pdev->dev);
+	rc = devm_pm_runtime_resume_and_get(&core->pdev->dev);
 	if (rc) {
 		d_vpr_e("%s: failed to get sync runtime pm\n", __func__);
 		return rc;
@@ -897,7 +897,7 @@ static int __enable_power_domains(struct msm_vidc_core *core, const char *name)
 		if (strcmp(pdinfo->name, name))
 			continue;
 
-		rc = pm_runtime_get_sync(pdinfo->genpd_dev);
+		rc = pm_runtime_resume_and_get(pdinfo->genpd_dev);
 		if (rc < 0) {
 			d_vpr_e("%s: failed to get sync: %s\n", __func__, pdinfo->name);
 			return rc;
@@ -905,7 +905,7 @@ static int __enable_power_domains(struct msm_vidc_core *core, const char *name)
 		d_vpr_h("%s: enabled power domain %s\n", __func__, pdinfo->name);
 	}
 
-	/* power domains are moved to HW ctrl by default after calling get_sync() */
+	/* Power domains are moved to HW control by default after runtime resume. */
 	msm_vidc_change_core_sub_state(core, 0, CORE_SUBSTATE_GDSC_HANDOFF, __func__);
 
 	return 0;
