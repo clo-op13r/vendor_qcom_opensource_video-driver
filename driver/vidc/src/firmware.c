@@ -143,7 +143,8 @@ static int __load_fw_to_memory(struct platform_device *pdev,
 	if (!virt) {
 		d_vpr_e("%s: failed to remap fw memory phys %pa[p]\n",
 			__func__, &phys);
-		return -ENOMEM;
+		rc = -ENOMEM;
+		goto exit;
 	}
 
 	/* prevent system suspend during fw_load */
